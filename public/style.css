@@ -881,6 +881,23 @@ h1, h2, h3 {
     border-color: var(--primary);
 }
 
+.contact-form input.is-invalid,
+.contact-form textarea.is-invalid {
+    border-color: var(--error-text);
+    background: var(--error-bg);
+}
+
+.field-error {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--error-text);
+}
+
+.field-error:empty {
+    display: none;
+}
+
 .contact-form textarea {
     resize: vertical;
     min-height: 104px;
@@ -889,6 +906,11 @@ h1, h2, h3 {
 .btn-submit {
     width: 100%;
     margin-top: 4px;
+}
+
+.btn-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .form-notice {
@@ -921,6 +943,11 @@ h1, h2, h3 {
     color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
+}
+
+.demo-disclaimer a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 

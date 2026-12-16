@@ -152,9 +152,48 @@ choicePills.forEach((pill) => {
 });
 
 
-// Enquiry form preview (not submitted to a server)
+// Enquiry form submission to Google Sheets via /api/inquiry
 const contactForm = document.getElementById("contactForm");
+const contactSubmit = document.getElementById("contactSubmit");
 const formNotice = document.getElementById("formNotice");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const phoneInput = document.getElementById("phone");
+const messageInput = document.getElementById("message");
+const nameError = document.getElementById("nameError");
+const emailError = document.getElementById("emailError");
+const phoneError = document.getElementById("phoneError");
+const ALLOWED_ENQUIRY_AUDIENCES = new Set(["Myself", "A loved one", "General question"]);
+let isSubmittingInquiry = false;
+
+function isValidEmail(email) {
+    if (typeof email !== "string") return false;
+    const trimmed = email.trim();
+    if (!trimmed || trimmed.length > 254) return false;
+    const parts = trimmed.split("@");
+    if (parts.length !== 2) return false;
+
+    const [local, domain] = parts;
+    if (!local || local.length > 64 || !domain || domain.length > 253) return false;
+    if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+    if (!/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)) return false;
+
+    const labels = domain.split(".");
+    if (labels.length < 2) return false;
+    const tld = labels[labels.length - 1];
+    if (!/^[a-zA-Z]{2,}$/.test(tld)) return false;
+
+    return labels.every((label) => /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/.test(label));
+}
+
+function isValidPhone(phone) {
+    if (typeof phone !== "string") return false;
+    const trimmed = phone.trim();
+    if (trimmed.length < 7 || trimmed.length > 40) return false;
+    if (!/^[+\d\s()-]+$/.test(trimmed)) return false;
+    const digitCount = trimmed.replace(/\D/g, "").length;
+    return digitCount >= 7 && digitCount <= 15;
+}
 
 function showFormNotice(message, type) {
     if (!formNotice) return;
@@ -165,48 +204,166 @@ function showFormNotice(message, type) {
     }
 }
 
+function setFieldError(inputEl, errorEl, message) {
+    if (errorEl) {
+        errorEl.textContent = message || "";
+    }
+    if (inputEl) {
+        inputEl.classList.toggle("is-invalid", Boolean(message));
+        inputEl.setAttribute("aria-invalid", message ? "true" : "false");
+    }
+}
+
+function validateNameField() {
+    const value = nameInput ? nameInput.value.trim() : "";
+    const message = value ? "" : "Please enter your name.";
+    setFieldError(nameInput, nameError, message);
+    return !message;
+}
+
+function validateEmailField() {
+    const value = emailInput ? emailInput.value.trim() : "";
+    let message = "";
+    if (!value) {
+        message = "Please enter your email address.";
+    } else if (!isValidEmail(value)) {
+        message = "Please enter a valid email address (e.g. name@example.com).";
+    }
+    setFieldError(emailInput, emailError, message);
+    return !message;
+}
+
+function validatePhoneField() {
+    const value = phoneInput ? phoneInput.value.trim() : "";
+    let message = "";
+    if (!value) {
+        message = "Please enter your phone number.";
+    } else if (!isValidPhone(value)) {
+        message = "Please enter a valid phone number.";
+    }
+    setFieldError(phoneInput, phoneError, message);
+    return !message;
+}
+
+function clearAllFieldErrors() {
+    setFieldError(nameInput, nameError, "");
+    setFieldError(emailInput, emailError, "");
+    setFieldError(phoneInput, phoneError, "");
+}
+
+const validatedFields = [
+    { input: nameInput, validate: validateNameField, validateOnNonEmptyBlur: false },
+    { input: emailInput, validate: validateEmailField, validateOnNonEmptyBlur: true },
+    { input: phoneInput, validate: validatePhoneField, validateOnNonEmptyBlur: true }
+];
+
+validatedFields.forEach(({ input, validate, validateOnNonEmptyBlur }) => {
+    if (!input) return;
+    input.addEventListener("input", () => {
+        if (input.classList.contains("is-invalid")) {
+            validate();
+        }
+    });
+    input.addEventListener("blur", () => {
+        if (validateOnNonEmptyBlur && input.value.trim()) {
+            validate();
+        }
+    });
+});
+
 if (contactForm) {
-    contactForm.addEventListener("submit", (event) => {
+    contactForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (isSubmittingInquiry) return;
 
-        const nameInput = document.getElementById("name");
-        const emailInput = document.getElementById("email");
+        const nameOk = validateNameField();
+        const emailOk = validateEmailField();
+        const phoneOk = validatePhoneField();
+        const supportFor = supportForInput ? supportForInput.value.trim() : "";
+        const supportForOk = ALLOWED_ENQUIRY_AUDIENCES.has(supportFor);
 
-        const name = nameInput ? nameInput.value.trim() : "";
-        const email = emailInput ? emailInput.value.trim() : "";
-        const supportFor = supportForInput ? supportForInput.value : "Myself";
+        if (!nameOk || !emailOk || !phoneOk || !supportForOk) {
+            if (!supportForOk) {
+                showFormNotice("Please select who this enquiry is for.", "is-error");
+            } else {
+                const firstInvalidError = [nameError, emailError, phoneError].find(
+                    (el) => el && el.textContent
+                );
+                const invalidCount = [nameOk, emailOk, phoneOk].filter((ok) => !ok).length;
+                showFormNotice(
+                    invalidCount === 1 && firstInvalidError
+                        ? firstInvalidError.textContent
+                        : "Please complete all required fields with valid details.",
+                    "is-error"
+                );
+            }
 
-        if (!name || !email) {
-            showFormNotice(
-                "Please enter your name and email address.",
-                "is-error"
-            );
-            if (!name && nameInput) {
-                nameInput.focus();
-            } else if (emailInput) {
-                emailInput.focus();
+            const firstInvalidInput = [
+                { ok: nameOk, el: nameInput },
+                { ok: emailOk, el: emailInput },
+                { ok: phoneOk, el: phoneInput }
+            ].find((item) => !item.ok && item.el);
+            if (firstInvalidInput) {
+                firstInvalidInput.el.focus();
             }
             return;
         }
 
-        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        if (!emailValid) {
-            showFormNotice(
-                "Please enter a valid email address.",
-                "is-error"
-            );
-            if (emailInput) emailInput.focus();
-            return;
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const message = messageInput ? messageInput.value.trim() : "";
+
+        isSubmittingInquiry = true;
+        showFormNotice("", "");
+        if (contactSubmit) {
+            contactSubmit.disabled = true;
+            contactSubmit.textContent = "Sending...";
         }
 
-        showFormNotice(
-            `Preview ready for ${name} (${supportFor}). Enquiries are not stored or sent in this demo. You can also call 8918538488.`,
-            "is-success"
-        );
+        try {
+            const res = await fetch("/api/inquiry", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    supportFor,
+                    name,
+                    email,
+                    phone,
+                    message
+                })
+            });
 
-        contactForm.reset();
-        if (choicePills.length > 0) {
-            selectAudiencePill(choicePills[0]);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showFormNotice(
+                    data.error || "Unable to send your enquiry right now. Please try again or call 8918538488.",
+                    "is-error"
+                );
+                return;
+            }
+
+            showFormNotice(
+                `Thank you, ${name}. Your enquiry (${supportFor}) has been sent to our team. You can also call 8918538488.`,
+                "is-success"
+            );
+
+            contactForm.reset();
+            clearAllFieldErrors();
+            if (choicePills.length > 0) {
+                selectAudiencePill(choicePills[0]);
+            }
+        } catch {
+            showFormNotice(
+                "Network error sending your enquiry. Please try again or call 8918538488.",
+                "is-error"
+            );
+        } finally {
+            isSubmittingInquiry = false;
+            if (contactSubmit) {
+                contactSubmit.disabled = false;
+                contactSubmit.textContent = "Send Enquiry";
+            }
         }
     });
 }

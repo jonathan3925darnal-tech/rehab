@@ -33,6 +33,11 @@ const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
 const MAX_HISTORY_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 2000;
+const ALLOWED_ENQUIRY_AUDIENCES = new Set(["Myself", "A loved one", "General question"]);
+const MAX_INQUIRY_NAME_CHARS = 120;
+const MAX_INQUIRY_EMAIL_CHARS = 254;
+const MAX_INQUIRY_PHONE_CHARS = 40;
+const MAX_INQUIRY_MESSAGE_CHARS = 2000;
 
 const SYSTEM_PROMPT = `You are a calm, respectful support assistant for Sikkim Union Recovery Society (Sikkim Union Recovery Center) in Boomatar, Namchi, South Sikkim.
 
@@ -61,6 +66,118 @@ function getGroqApiKey() {
 
 function getGroqModel() {
     return (process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL).trim() || DEFAULT_GROQ_MODEL;
+}
+
+function getSheetsWebhookUrl() {
+    const url = (process.env.GOOGLE_SHEETS_WEBHOOK_URL || "").trim();
+    if (!url || url === "your_google_apps_script_web_app_url_here") return "";
+    return url;
+}
+
+function validateWebhookUrl(rawUrl) {
+    if (!rawUrl) {
+        return {
+            ok: false,
+            error: "Enquiry form is waiting for GOOGLE_SHEETS_WEBHOOK_URL. Add it to .env and restart the server."
+        };
+    }
+
+    let parsed;
+    try {
+        parsed = new URL(rawUrl);
+    } catch {
+        return {
+            ok: false,
+            error: "Invalid GOOGLE_SHEETS_WEBHOOK_URL configured on the server."
+        };
+    }
+
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        return {
+            ok: false,
+            error: "GOOGLE_SHEETS_WEBHOOK_URL must use http or https."
+        };
+    }
+
+    if (parsed.hostname === "docs.google.com") {
+        return {
+            ok: false,
+            error: "GOOGLE_SHEETS_WEBHOOK_URL must be the deployed Google Apps Script Web App URL (ending in /exec), not the Google Sheet or Form URL."
+        };
+    }
+
+    return { ok: true, url: parsed.toString() };
+}
+
+function isValidEmail(email) {
+    if (typeof email !== "string") return false;
+    const trimmed = email.trim();
+    if (!trimmed || trimmed.length > MAX_INQUIRY_EMAIL_CHARS) return false;
+    const parts = trimmed.split("@");
+    if (parts.length !== 2) return false;
+
+    const [local, domain] = parts;
+    if (!local || local.length > 64 || !domain || domain.length > 253) return false;
+    if (local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+    if (!/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)) return false;
+
+    const labels = domain.split(".");
+    if (labels.length < 2) return false;
+    const tld = labels[labels.length - 1];
+    if (!/^[a-zA-Z]{2,}$/.test(tld)) return false;
+
+    return labels.every((label) => /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/.test(label));
+}
+
+function isValidPhone(phone) {
+    if (typeof phone !== "string") return false;
+    const trimmed = phone.trim();
+    if (trimmed.length < 7 || trimmed.length > MAX_INQUIRY_PHONE_CHARS) return false;
+    if (!/^[+\d\s()-]+$/.test(trimmed)) return false;
+    const digitCount = trimmed.replace(/\D/g, "").length;
+    return digitCount >= 7 && digitCount <= 15;
+}
+
+function sanitizeInquiryPayload(body) {
+    const supportFor = typeof body?.supportFor === "string" ? body.supportFor.trim() : "";
+    const name = typeof body?.name === "string" ? body.name.trim().slice(0, MAX_INQUIRY_NAME_CHARS) : "";
+    const email = typeof body?.email === "string" ? body.email.trim().slice(0, MAX_INQUIRY_EMAIL_CHARS) : "";
+    const phone = typeof body?.phone === "string" ? body.phone.trim().slice(0, MAX_INQUIRY_PHONE_CHARS) : "";
+    const message = typeof body?.message === "string" ? body.message.trim().slice(0, MAX_INQUIRY_MESSAGE_CHARS) : "";
+
+    if (!ALLOWED_ENQUIRY_AUDIENCES.has(supportFor)) {
+        return { error: "Please select who this enquiry is for." };
+    }
+
+    if (!name) {
+        return { error: "Please enter your name." };
+    }
+
+    if (!email) {
+        return { error: "Please enter your email address." };
+    }
+
+    if (!isValidEmail(email)) {
+        return { error: "Please enter a valid email address." };
+    }
+
+    if (!phone) {
+        return { error: "Please enter your phone number." };
+    }
+
+    if (!isValidPhone(phone)) {
+        return { error: "Please enter a valid phone number." };
+    }
+
+    return {
+        value: {
+            supportFor,
+            name,
+            email,
+            phone,
+            message
+        }
+    };
 }
 
 function sanitizeMessages(rawMessages) {
@@ -105,6 +222,74 @@ app.get("/api/chat/status", (req, res) => {
         configured: Boolean(getGroqApiKey()),
         model: getGroqModel()
     });
+});
+
+// Enquiry Google Sheets webhook status
+app.get("/api/inquiry/status", (req, res) => {
+    const webhookCheck = validateWebhookUrl(getSheetsWebhookUrl());
+    res.json({
+        configured: webhookCheck.ok
+    });
+});
+
+// Forward enquiry form submissions to Google Sheets Apps Script webhook
+app.post("/api/inquiry", async (req, res) => {
+    const webhookCheck = validateWebhookUrl(getSheetsWebhookUrl());
+    if (!webhookCheck.ok) {
+        return res.status(503).json({ error: webhookCheck.error });
+    }
+
+    const sanitized = sanitizeInquiryPayload(req.body);
+    if (sanitized.error) {
+        return res.status(400).json({ error: sanitized.error });
+    }
+
+    const forwardBody = {
+        ...sanitized.value,
+        submittedAt: new Date().toISOString()
+    };
+    const webhookSecret = (process.env.GOOGLE_SHEETS_WEBHOOK_SECRET || "").trim();
+    if (webhookSecret) {
+        forwardBody.secret = webhookSecret;
+    }
+
+    try {
+        const response = await fetch(webhookCheck.url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(forwardBody),
+            redirect: "follow",
+            signal: AbortSignal.timeout(15000)
+        });
+
+        const contentType = response.headers.get("content-type") || "";
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data || data.ok !== true) {
+            if (!data && contentType.includes("text/html")) {
+                return res.status(502).json({
+                    error: "Google Apps Script returned an HTML page instead of JSON. Ensure Web App access is set to Anyone."
+                });
+            }
+            return res.status(502).json({
+                error: data?.error || "Unable to save your enquiry right now. Please try again or call 8918538488."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Thank you. Your enquiry has been sent to our team."
+        });
+    } catch (error) {
+        const isTimeout = error?.name === "TimeoutError" || error?.name === "AbortError";
+        return res.status(isTimeout ? 504 : 502).json({
+            error: isTimeout
+                ? "The enquiry service took too long to respond. Please try again or call 8918538488."
+                : "Could not reach the Google Sheets service. Please try again or call 8918538488."
+        });
+    }
 });
 
 // Groq-powered chatbot route
@@ -169,6 +354,10 @@ app.post("/api/chat", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
+
+module.exports = { app };

@@ -247,20 +247,22 @@
                     </div>
 
                     <div class="support-for-group">
-                        <span class="field-label" id="supportForLabel">Enquiry is for</span>
+                        <span class="field-label" id="supportForLabel">Enquiry is for <span class="required-mark">*</span></span>
                         <div class="choice-pills" role="group" aria-labelledby="supportForLabel">
                             <button type="button" class="choice-pill is-selected" data-audience="Myself" aria-pressed="true">Myself</button>
                             <button type="button" class="choice-pill" data-audience="A loved one" aria-pressed="false">A loved one</button>
                             <button type="button" class="choice-pill" data-audience="General question" aria-pressed="false">General question</button>
                         </div>
-                        <input type="hidden" id="supportFor" value="Myself">
+                        <input type="hidden" id="supportFor" name="supportFor" value="Myself" required>
                     </div>
 
                     <div class="field-group">
                         <label for="name">Your name <span class="required-mark">*</span></label>
                         <input type="text" id="name" name="name"
                                autocomplete="name"
+                               aria-describedby="nameError"
                                placeholder="Enter your name" required>
+                        <p class="field-error" id="nameError" aria-live="polite"></p>
                     </div>
 
                     <div class="field-row">
@@ -268,32 +270,36 @@
                             <label for="email">Email address <span class="required-mark">*</span></label>
                             <input type="email" id="email" name="email"
                                    autocomplete="email"
+                                   aria-describedby="emailError"
                                    placeholder="Enter your email" required>
+                            <p class="field-error" id="emailError" aria-live="polite"></p>
                         </div>
 
                         <div class="field-group">
-                            <label for="phone">Phone number <span class="optional-mark">(optional)</span></label>
+                            <label for="phone">Phone number <span class="required-mark">*</span></label>
                             <input type="tel" id="phone" name="phone"
                                    autocomplete="tel"
-                                   placeholder="Enter phone number">
+                                   aria-describedby="phoneError"
+                                   placeholder="Enter phone number" required>
+                            <p class="field-error" id="phoneError" aria-live="polite"></p>
                         </div>
                     </div>
 
                     <div class="field-group">
-                        <label for="message">Your message</label>
+                        <label for="message">Your message <span class="optional-mark">(optional)</span></label>
                         <textarea id="message" name="message" rows="4"
                                   placeholder="How can we help?"></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-submit">
-                        Preview Enquiry
+                    <button type="submit" class="btn btn-primary btn-submit" id="contactSubmit">
+                        Send Enquiry
                     </button>
 
                     <div class="form-notice" id="formNotice" role="status" aria-live="polite"></div>
 
                     <small class="demo-disclaimer">
-                        This is a development demo. Do not enter medical or other sensitive personal information.
-                        Enquiries are not yet stored or transmitted.
+                        Enquiries are sent to our team so we can follow up with you.
+                        Please avoid entering sensitive medical details; in an emergency, call <a href="tel:+918918538488">8918538488</a>.
                     </small>
                 </form>
 
