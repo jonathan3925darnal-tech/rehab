@@ -325,6 +325,80 @@
         </div>
     </footer>
 
+    <!-- Support Chatbot Widget -->
+    <div class="chatbot-root">
+        <button
+            type="button"
+            class="chatbot-launcher"
+            id="chatbotToggle"
+            data-theme-block
+            aria-expanded="false"
+            aria-controls="chatbotPanel"
+            aria-label="Open support chat">
+            <svg class="chatbot-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6.5C4 5.12 5.12 4 6.5 4h11C18.88 4 20 5.12 20 6.5v7.5c0 1.38-1.12 2.5-2.5 2.5H10l-4.5 3.5V16.5C4.67 16.5 4 15.83 4 15V6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            </svg>
+            <span class="chatbot-launcher-label">Ask Support</span>
+        </button>
+
+        <section
+            class="chatbot-panel"
+            id="chatbotPanel"
+            data-theme-block
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="chatbotTitle"
+            hidden>
+            <header class="chatbot-header">
+                <div class="chatbot-header-text">
+                    <h2 id="chatbotTitle">Support Assistant</h2>
+                    <p>Sikkim Union Recovery Center</p>
+                </div>
+                <button
+                    type="button"
+                    class="chatbot-close"
+                    id="chatbotClose"
+                    aria-label="Close support chat">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </header>
+
+            <div class="chatbot-status-banner" id="chatbotStatusBanner" hidden></div>
+
+            <div class="chatbot-messages" id="chatbotMessages" aria-live="polite">
+                <div class="chat-msg chat-msg-assistant">
+                    <p>Hello. I can help answer questions about Sikkim Union Recovery Society, our programs, and how to reach our team in Namchi.</p>
+                </div>
+            </div>
+
+            <div class="chatbot-suggestions" id="chatbotSuggestions" aria-label="Suggested questions">
+                <button type="button" class="chat-chip" data-prompt="What programs and services do you offer?">Programs</button>
+                <button type="button" class="chat-chip" data-prompt="How can I contact the center for a loved one?">For a loved one</button>
+                <button type="button" class="chat-chip" data-prompt="Where is Sikkim Union Recovery Center located?">Location &amp; contact</button>
+            </div>
+
+            <form class="chatbot-form" id="chatbotForm">
+                <label class="sr-only" for="chatbotInput">Ask a question</label>
+                <textarea
+                    id="chatbotInput"
+                    class="chatbot-input"
+                    rows="1"
+                    maxlength="2000"
+                    placeholder="Ask about services or reaching out..."
+                    required></textarea>
+                <button type="submit" class="btn btn-primary chatbot-send" id="chatbotSend" aria-label="Send message">
+                    Send
+                </button>
+            </form>
+
+            <p class="chatbot-disclaimer">
+                General support info only. In a medical emergency, contact local emergency services or call <a href="tel:+918918538488">8918538488</a>.
+            </p>
+        </section>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>

@@ -210,3 +210,173 @@ if (contactForm) {
         }
     });
 }
+
+
+// Support Chatbot Widget
+const chatbotToggle = document.getElementById("chatbotToggle");
+const chatbotPanel = document.getElementById("chatbotPanel");
+const chatbotClose = document.getElementById("chatbotClose");
+const chatbotStatusBanner = document.getElementById("chatbotStatusBanner");
+const chatbotMessages = document.getElementById("chatbotMessages");
+const chatbotSuggestions = document.getElementById("chatbotSuggestions");
+const chatbotForm = document.getElementById("chatbotForm");
+const chatbotInput = document.getElementById("chatbotInput");
+const chatbotSend = document.getElementById("chatbotSend");
+
+if (
+    chatbotToggle &&
+    chatbotPanel &&
+    chatbotMessages &&
+    chatbotForm &&
+    chatbotInput &&
+    chatbotSend
+) {
+    const chatHistory = [];
+    let isSending = false;
+    let statusChecked = false;
+
+    function scrollMessagesToBottom() {
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+
+    function appendMessage(role, text, extraClass = "") {
+        const bubble = document.createElement("div");
+        bubble.className = `chat-msg chat-msg-${role}${extraClass ? ` ${extraClass}` : ""}`;
+        const p = document.createElement("p");
+        p.textContent = text;
+        bubble.appendChild(p);
+        chatbotMessages.appendChild(bubble);
+        scrollMessagesToBottom();
+        return bubble;
+    }
+
+    function autoResizeInput() {
+        chatbotInput.style.height = "auto";
+        chatbotInput.style.height = `${Math.min(chatbotInput.scrollHeight, 104)}px`;
+    }
+
+    async function checkChatStatus() {
+        if (statusChecked || !chatbotStatusBanner) return;
+        statusChecked = true;
+        try {
+            const res = await fetch("/api/chat/status");
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.configured) {
+                chatbotStatusBanner.textContent =
+                    "Chatbot needs a GROQ_API_KEY in .env on the server before it can reply.";
+                chatbotStatusBanner.hidden = false;
+            } else {
+                chatbotStatusBanner.hidden = true;
+            }
+        } catch {
+            // Ignore transient status check errors; /api/chat handles errors directly.
+        }
+    }
+
+    function setChatOpen(open) {
+        chatbotPanel.hidden = !open;
+        chatbotToggle.setAttribute("aria-expanded", String(open));
+        if (open) {
+            checkChatStatus();
+            chatbotInput.focus();
+            scrollMessagesToBottom();
+        }
+    }
+
+    async function sendMessage(rawText) {
+        const text = rawText.trim();
+        if (!text || isSending) return;
+
+        isSending = true;
+        chatbotSend.disabled = true;
+        if (chatbotSuggestions) {
+            chatbotSuggestions.hidden = true;
+        }
+
+        appendMessage("user", text);
+        chatHistory.push({ role: "user", content: text });
+        chatbotInput.value = "";
+        autoResizeInput();
+
+        const typingBubble = appendMessage("assistant", "Thinking...", "chat-msg-typing");
+
+        try {
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ messages: chatHistory })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            typingBubble.remove();
+
+            if (!res.ok || !data.reply) {
+                chatHistory.pop();
+                appendMessage(
+                    "error",
+                    data.error || "Unable to get a response right now. You can also call 8918538488."
+                );
+                return;
+            }
+
+            chatHistory.push({ role: "assistant", content: data.reply });
+            appendMessage("assistant", data.reply);
+            if (chatbotStatusBanner) {
+                chatbotStatusBanner.hidden = true;
+            }
+        } catch {
+            typingBubble.remove();
+            chatHistory.pop();
+            appendMessage(
+                "error",
+                "Network error reaching the assistant. Please try again or call 8918538488."
+            );
+        } finally {
+            isSending = false;
+            chatbotSend.disabled = false;
+            chatbotInput.focus();
+        }
+    }
+
+    chatbotToggle.addEventListener("click", () => {
+        setChatOpen(chatbotPanel.hidden);
+    });
+
+    if (chatbotClose) {
+        chatbotClose.addEventListener("click", () => {
+            setChatOpen(false);
+            chatbotToggle.focus();
+        });
+    }
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !chatbotPanel.hidden) {
+            setChatOpen(false);
+            chatbotToggle.focus();
+        }
+    });
+
+    if (chatbotSuggestions) {
+        chatbotSuggestions.querySelectorAll(".chat-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                const prompt = chip.dataset.prompt || chip.textContent || "";
+                sendMessage(prompt);
+            });
+        });
+    }
+
+    chatbotInput.addEventListener("input", autoResizeInput);
+
+    chatbotInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage(chatbotInput.value);
+        }
+    });
+
+    chatbotForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        sendMessage(chatbotInput.value);
+    });
+}
