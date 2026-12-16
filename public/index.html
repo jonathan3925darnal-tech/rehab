@@ -1,321 +1,330 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description" content="Professional addiction recovery and rehabilitation support in a safe, compassionate environment.">
+    <meta name="description" content="Confidential addiction recovery and rehabilitation support in Boomatar, Namchi, South Sikkim.">
 
     <title>SIKKIM UNION || RECOVERY SOCIETY</title>
 
-    <link rel="stylesheet" href="style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- Navigation -->
-    <header class="header">
-        <nav class="navbar container">
-
-            <a href="#" class="logo">
-                <span class="logo-icon">✦</span>
-                SIKKIM UNION
-                <small>RECOVERY CENTER</small>
+    <header class="header" data-theme-block>
+        <nav class="navbar container" aria-label="Primary navigation">
+            <a href="#home" class="logo">
+                <span class="logo-text">
+                    <span class="logo-title">SIKKIM UNION</span>
+                    <span class="logo-subtitle">RECOVERY CENTER</span>
+                </span>
             </a>
 
-            <button class="menu-toggle" id="menuToggle"
-                    aria-label="Toggle navigation"
-                    aria-expanded="false">
-                ☰
-            </button>
+            <div class="nav-actions">
+                <button
+                    type="button"
+                    class="theme-toggle"
+                    id="themeToggle"
+                    aria-pressed="false"
+                    aria-label="Switch to dark mode">
+                    <svg class="icon-moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a7 7 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <svg class="icon-sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="10" cy="10" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    <span class="theme-toggle-label">Dark</span>
+                </button>
 
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#programs">Programs</a></li>
-                <li><a href="#approach">Our Approach</a></li>
-                <li><a href="#contact" class="nav-button">Contact Us</a></li>
-            </ul>
-
+                <a href="#contact" class="nav-button">Contact Us</a>
+            </div>
         </nav>
     </header>
 
+    <main id="main-content">
 
-    <!-- Hero Section -->
-    <main>
+        <!-- Hero -->
+        <section class="hero" id="home" data-theme-block>
+            <img
+                class="hero-bg"
+                src="images/hero-sikkim-sunrise.jpg"
+                alt="Sunrise over Mount Kanchenjunga in Sikkim"
+                width="1280"
+                height="800">
+            <div class="hero-scrim" aria-hidden="true"></div>
+            <div class="hero-scrim hero-scrim-dark" aria-hidden="true"></div>
 
-    <section class="hero" id="home">
+            <div class="container hero-inner">
+                <div class="hero-content">
+                    <p class="eyebrow">Boomatar, Namchi, South Sikkim</p>
 
-        <div class="hero-content container">
+                    <h1>
+                        Recovery is possible.
+                        <span>Hope starts today.</span>
+                    </h1>
 
-            <span class="eyebrow">A NEW BEGINNING STARTS HERE</span>
+                    <p class="hero-lead">
+                        A respectful place in South Sikkim for people taking their first steps
+                        away from addiction, alongside the families who support them.
+                    </p>
 
-            <h1>
-                Recovery is possible.
-                <span>Hope starts today.</span>
-            </h1>
+                    <div class="hero-buttons">
+                        <a href="#contact" class="btn btn-primary">
+                            Get Support
+                        </a>
 
-            <p>
-                A compassionate and supportive environment
-                where individuals can take their first steps
-                towards a healthier and more fulfilling life.
-            </p>
+                        <a href="#about" class="btn btn-outline">
+                            Learn More
+                        </a>
+                    </div>
 
-            <div class="hero-buttons">
-                <a href="#contact" class="btn btn-primary">
-                    Get Support
-                </a>
-
-                <a href="#about" class="btn btn-outline">
-                    Learn More
-                </a>
-            </div>
-
-            <div class="hero-note">
-                <span>✓</span> Confidential enquiries
-                <span>✓</span> Compassionate support
-            </div>
-
-        </div>
-
-        <div class="hero-decoration"></div>
-
-    </section>
-
-
-    <!-- About Section -->
-    <section class="section container" id="about">
-
-        <div class="section-heading">
-            <span class="eyebrow">ABOUT US</span>
-            <h2>A place to heal, grow and begin again.</h2>
-            <p>
-                Recovery is a journey, and nobody should have
-                to walk that journey alone.
-            </p>
-        </div>
-
-        <div class="about-grid">
-
-            <div class="about-image">
-                <div class="image-overlay">
-                    <span>Every step matters.</span>
+                    <ul class="hero-meta" aria-label="Key details">
+                        <li>Confidential enquiries</li>
+                        <li>Call <a href="tel:+918918538488">8918538488</a></li>
+                    </ul>
                 </div>
             </div>
+        </section>
 
-            <div class="about-content">
+        <!-- About -->
+        <section class="section about-section" id="about" data-theme-block>
+            <div class="container about-grid">
+                <figure class="about-media">
+                    <img
+                        src="images/about-counseling.jpg"
+                        alt="Counsellor listening to a client during a private session"
+                        width="1280"
+                        height="1920">
+                    <figcaption class="media-caption">
+                        Every step matters.
+                    </figcaption>
+                </figure>
 
-                <h3>Supporting every step of recovery</h3>
+                <div class="about-content">
+                    <p class="eyebrow">About Us</p>
+                    <h2>A place to heal, grow, and begin again.</h2>
 
-                <p>
-                    New Dawn is a rehabilitation centre concept
-                    dedicated to providing a respectful,
-                    supportive and structured environment
-                    for people seeking help with substance use.
-                </p>
+                    <p>
+                        Sikkim Union Recovery Society offers a respectful, structured
+                        setting for people seeking help with substance use.
+                    </p>
 
-                <p>
-                    Our approach focuses on dignity,
-                    individual needs, professional guidance
-                    and long-term wellbeing.
-                </p>
+                    <p>
+                        We focus on individual needs, professional guidance, and steady
+                        routines that help people rebuild daily life.
+                    </p>
 
-                <a href="#approach" class="text-link">
-                    Discover our approach →
-                </a>
-
+                    <a href="#approach" class="text-link">
+                        Our approach
+                    </a>
+                </div>
             </div>
+        </section>
 
-        </div>
-
-    </section>
-
-
-    <!-- Programs Section -->
-    <section class="section programs-section" id="programs">
-
-        <div class="container">
-
-            <div class="section-heading">
-                <span class="eyebrow">OUR SERVICES</span>
-                <h2>Support designed around recovery.</h2>
-                <p>
-                    Different individuals need different
-                    forms of support.
-                </p>
-            </div>
-
-            <div class="program-grid">
-
-                <article class="program-card">
-                    <div class="program-icon">♡</div>
-                    <h3>Individual Counselling</h3>
-                    <p>
-                        A supportive space to discuss personal
-                        challenges and recovery goals with
-                        qualified professionals.
+        <!-- Programs -->
+        <section class="section programs-section" id="programs" data-theme-block>
+            <div class="container">
+                <div class="section-header section-header-split">
+                    <div>
+                        <p class="eyebrow">Our Services</p>
+                        <h2>Support designed around recovery.</h2>
+                    </div>
+                    <p class="section-summary">
+                        Different people need different kinds of support depending on where
+                        they are in recovery.
                     </p>
-                </article>
-
-                <article class="program-card">
-                    <div class="program-icon">◎</div>
-                    <h3>Group Support</h3>
-                    <p>
-                        Encouraging connection, shared
-                        experiences and mutual support
-                        throughout recovery.
-                    </p>
-                </article>
-
-                <article class="program-card">
-                    <div class="program-icon">✧</div>
-                    <h3>Wellness Activities</h3>
-                    <p>
-                        Structured activities that support
-                        healthy routines, wellbeing and
-                        personal development.
-                    </p>
-                </article>
-
-                <article class="program-card">
-                    <div class="program-icon">⌂</div>
-                    <h3>Family Support</h3>
-                    <p>
-                        Helping families understand recovery
-                        and develop healthier ways to
-                        support their loved ones.
-                    </p>
-                </article>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- Approach Section -->
-    <section class="section container" id="approach">
-
-        <div class="approach-box">
-
-            <span class="eyebrow">OUR PHILOSOPHY</span>
-
-            <h2>Recovery is more than overcoming addiction.</h2>
-
-            <p>
-                It is about rebuilding confidence, restoring
-                relationships, developing healthy habits and
-                finding purpose in everyday life.
-            </p>
-
-            <a href="#contact" class="btn btn-primary">
-                Talk to Our Team
-            </a>
-
-        </div>
-
-    </section>
-
-
-    <!-- Contact Section -->
-    <section class="section contact-section" id="contact">
-
-        <div class="container contact-grid">
-
-            <div class="contact-info">
-
-                <span class="eyebrow">GET IN TOUCH</span>
-
-                <h2>Taking the first step can change everything.</h2>
-
-                <p>
-                    Contact us to learn about our services
-                    and available support.
-                </p>
-
-                <div class="contact-detail">
-                    <strong>Location</strong>
-                    <span>Boomatar, Namchi <br>South Sikkim</span>
                 </div>
 
-                <div class="contact-detail">
-                    <strong>Phone</strong>
-                    <span>8918538488</span>
+                <div class="program-list">
+                    <article class="program-row">
+                        <span class="program-index" aria-hidden="true">01</span>
+                        <h3>Individual Counselling</h3>
+                        <p>
+                            One-on-one sessions with a counsellor to talk through personal
+                            challenges and set practical recovery goals.
+                        </p>
+                    </article>
+
+                    <article class="program-row">
+                        <span class="program-index" aria-hidden="true">02</span>
+                        <h3>Group Support</h3>
+                        <p>
+                            Small peer groups where people share experiences and encourage
+                            each other through recovery.
+                        </p>
+                    </article>
+
+                    <article class="program-row">
+                        <span class="program-index" aria-hidden="true">03</span>
+                        <h3>Wellness Activities</h3>
+                        <p>
+                            Daily activities and simple routines that support physical
+                            health and steady personal habits.
+                        </p>
+                    </article>
+
+                    <article class="program-row">
+                        <span class="program-index" aria-hidden="true">04</span>
+                        <h3>Family Support</h3>
+                        <p>
+                            Sessions that help families understand addiction and learn
+                            practical ways to support their loved ones.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Approach -->
+        <section class="section approach-section" id="approach" data-theme-block>
+            <div class="container approach-grid">
+                <div class="approach-lead">
+                    <p class="eyebrow">Our Philosophy</p>
+                    <h2>Recovery is more than overcoming addiction.</h2>
+                    <p>
+                        It is about rebuilding confidence, restoring relationships,
+                        developing healthy habits, and finding purpose in everyday life.
+                    </p>
+                    <a href="#contact" class="btn btn-primary">
+                        Talk to Our Team
+                    </a>
                 </div>
 
-                <div class="contact-detail">
-                    <strong>Email</strong>
-                    <span><u>jonathandarnal@gmail.com</u></span>
+                <dl class="expectation-list" aria-label="What happens when you reach out">
+                    <div class="expectation-row">
+                        <dt>Get in touch</dt>
+                        <dd>Call 8918538488 or send a message using the form below.</dd>
+                    </div>
+                    <div class="expectation-row">
+                        <dt>Ask questions</dt>
+                        <dd>Speak with our team about services, schedules, and available support.</dd>
+                    </div>
+                    <div class="expectation-row">
+                        <dt>Find the right fit</dt>
+                        <dd>Decide together whether individual counselling, group sessions, or family support works best.</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="section contact-section" id="contact" data-theme-block>
+            <div class="container contact-grid">
+
+                <div class="contact-info">
+                    <p class="eyebrow">Get in Touch</p>
+                    <h2>Contact our team.</h2>
+                    <p>
+                        Reach out for yourself or on behalf of a family member to ask about our services.
+                    </p>
+
+                    <dl class="contact-list">
+                        <div class="contact-row">
+                            <dt>Location</dt>
+                            <dd>Boomatar, Namchi, South Sikkim</dd>
+                        </div>
+                        <div class="contact-row">
+                            <dt>Phone</dt>
+                            <dd><a href="tel:+918918538488">8918538488</a></dd>
+                        </div>
+                        <div class="contact-row">
+                            <dt>Email</dt>
+                            <dd><a href="mailto:jonathandarnal@gmail.com">jonathandarnal@gmail.com</a></dd>
+                        </div>
+                    </dl>
                 </div>
+
+                <form class="contact-form" id="contactForm" novalidate>
+                    <div class="form-header">
+                        <h3>Send an enquiry</h3>
+                    </div>
+
+                    <div class="support-for-group">
+                        <span class="field-label" id="supportForLabel">Enquiry is for</span>
+                        <div class="choice-pills" role="group" aria-labelledby="supportForLabel">
+                            <button type="button" class="choice-pill is-selected" data-audience="Myself" aria-pressed="true">Myself</button>
+                            <button type="button" class="choice-pill" data-audience="A loved one" aria-pressed="false">A loved one</button>
+                            <button type="button" class="choice-pill" data-audience="General question" aria-pressed="false">General question</button>
+                        </div>
+                        <input type="hidden" id="supportFor" value="Myself">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="name">Your name <span class="required-mark">*</span></label>
+                        <input type="text" id="name" name="name"
+                               autocomplete="name"
+                               placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label for="email">Email address <span class="required-mark">*</span></label>
+                            <input type="email" id="email" name="email"
+                                   autocomplete="email"
+                                   placeholder="Enter your email" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="phone">Phone number <span class="optional-mark">(optional)</span></label>
+                            <input type="tel" id="phone" name="phone"
+                                   autocomplete="tel"
+                                   placeholder="Enter phone number">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="message">Your message</label>
+                        <textarea id="message" name="message" rows="4"
+                                  placeholder="How can we help?"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-submit">
+                        Preview Enquiry
+                    </button>
+
+                    <div class="form-notice" id="formNotice" role="status" aria-live="polite"></div>
+
+                    <small class="demo-disclaimer">
+                        This is a development demo. Do not enter medical or other sensitive personal information.
+                        Enquiries are not yet stored or transmitted.
+                    </small>
+                </form>
 
             </div>
-
-
-            <form class="contact-form" id="contactForm">
-
-                <h3>Send an enquiry</h3>
-
-                <label for="name">Your name</label>
-                <input type="text" id="name"
-                       placeholder="Enter your name" required>
-
-                <label for="email">Email address</label>
-                <input type="email" id="email"
-                       placeholder="Enter your email" required>
-
-                <label for="phone">Phone number (optional)</label>
-                <input type="tel" id="phone"
-                       placeholder="Enter phone number">
-
-                <label for="message">Your message</label>
-                <textarea id="message" rows="4"
-                          placeholder="How can we help?"></textarea>
-
-                <button type="submit" class="btn btn-primary">
-                    Preview Enquiry
-                </button>
-
-                <p class="form-notice" id="formNotice" aria-live="polite"></p>
-
-                <small>
-                    This is a development demo. Do not enter
-                    medical or other sensitive personal information.
-                    Enquiries are not yet stored or transmitted.
-                </small>
-
-            </form>
-
-        </div>
-
-    </section>
+        </section>
 
     </main>
 
-
-    <!-- Footer -->
-    <footer class="footer">
-
+    <footer class="footer" data-theme-block>
         <div class="container footer-content">
-
-            <div>
-                <h3>NEW DAWN</h3>
-                <p>Every journey deserves a new beginning.</p>
+            <div class="footer-brand">
+                <p class="footer-title">SIKKIM UNION RECOVERY CENTER</p>
+                <p>Boomatar, Namchi, South Sikkim · <a href="tel:+918918538488">8918538488</a></p>
             </div>
 
-            <p>© <span id="year"></span> New Dawn Recovery Centre.</p>
-
+            <div class="footer-meta">
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#programs">Programs</a></li>
+                    <li><a href="#approach">Our Approach</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+                <p class="footer-copy">
+                    © <span id="year"></span> Sikkim Union Recovery Society.
+                    Photo: Spattadar (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>).
+                </p>
+            </div>
         </div>
-
     </footer>
 
     <script src="script.js"></script>
-
 </body>
 </html>
